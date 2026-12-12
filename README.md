@@ -54,39 +54,95 @@ override them, and the ADR records the adjustments.
 
 ## Getting started
 
-Requirements: Python 3.11+ and Node 20+.
+Requirements: **Python 3.11+** and **Node.js 20+**.
+
+```bash
+git clone https://github.com/DB-1307/arch-decision-analyzer.git
+cd arch-decision-analyzer
+```
+
+When it is running:
+
+- App: http://localhost:5173
+- API and interactive docs: http://localhost:8000/docs
+
+The SQLite database (`backend/analyzer.db`) is created and seeded on first start,
+and keeps your saved analyses between runs. Set `DATABASE_URL` to use another location.
+
+### Windows (PowerShell)
+
+**First time only (setup):**
+
+```powershell
+# Backend
+cd backend
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+cd ..
+
+# Frontend
+cd frontend
+npm install
+cd ..
+```
+
+**Every time you want to run it** (two terminals, backend first):
+
+```powershell
+# Terminal 1
+cd backend
+.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+```
+
+```powershell
+# Terminal 2
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. Stop it with **Ctrl + C** in both terminals.
+
+### macOS / Linux
+
+One command does the setup (first run only) and starts both servers:
 
 ```bash
 ./dev.sh
 ```
 
-This creates the virtualenv, installs dependencies on first run, and starts:
-
-- Frontend: http://localhost:5173
-- API and interactive docs: http://localhost:8000/docs
-
 Or run each part yourself:
 
 ```bash
-# Backend
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/uvicorn app.main:app --reload --port 8000
+# First time only
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && cd ..
+cd frontend && npm install && cd ..
 
-# Frontend (second terminal)
-cd frontend
-npm install
-npm run dev
+# Every time (two terminals)
+cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+cd frontend && npm run dev
 ```
 
-The SQLite database (`backend/analyzer.db`) is created and seeded on startup.
-Set `DATABASE_URL` to use another location.
+### When do I need to run setup again?
+
+Only when you clone into a new folder, or when `backend/requirements.txt` or
+`frontend/package.json` changes. `.venv` and `node_modules` are not stored in Git;
+they are rebuilt from those files.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `python3` not found on Windows | Use `py` (the Python launcher) instead |
+| Page says "Could not reach the API" | The backend isn't running. Start Terminal 1 first |
+| `'vite' is not recognized` | Run `npm install` in `frontend` |
+| Port 8000 or 5173 already in use | An earlier run is still open. Press Ctrl + C in its terminal |
 
 ### Tests
 
-```bash
-cd backend && .venv/bin/python -m pytest
+```powershell
+cd backend
+.venv\Scripts\python -m pytest     # Windows
+.venv/bin/python -m pytest           # macOS / Linux
 ```
 
 ## API
